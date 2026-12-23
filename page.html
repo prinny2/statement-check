@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statement check</title>
+<meta name="description" content="Checks every deposit and withdrawal on a bank statement against the running balance, and stops at the one that does not fit.">
+<link rel="icon" href="data:,">
+<style>
+:root { --desk:#e8e4dc; --paper:#fff; --tape:#fbf9f4; --under:#d9d4c9; --ink:#24211c; --soft:#655f54; --line:#c9c3b6; --red:#b01e17;
+  --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace; }
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; background:var(--desk); color:var(--ink); font:18px/1.5 var(--serif); font-variant-numeric:lining-nums; }
+main { max-width:1140px; margin:0 auto; padding:34px 24px 56px; }
+h1 { font-size:34px; line-height:1.15; font-weight:600; margin:0 0 8px; text-wrap:balance; }
+h2 { font-size:22px; line-height:1.25; font-weight:600; margin:0 0 10px; }
+p { margin:0 0 12px; max-width:64ch; text-wrap:pretty; }
+.lead { max-width:76ch; margin-bottom:22px; }
+.red { color:var(--red); }
+a { color:inherit; text-underline-offset:3px; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; text-align:left; cursor:pointer; }
+:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+
+/* Three sheets: the picked one lies on top, the others show their edges. */
+.picker { display:flex; gap:4px; position:relative; z-index:1; }
+.picker button { background:var(--under); color:var(--soft); padding:9px 16px 8px; margin-top:6px; min-height:44px; }
+.picker button[aria-selected=true] { background:var(--paper); color:var(--ink); margin-top:0; padding-top:15px; }
+.work { display:grid; grid-template-columns:minmax(0,1fr) 344px; gap:0 44px; align-items:start; }
+.numbers { margin-top:46px; }
+.reasons { margin-top:34px; }
+.sheet { position:relative; background:var(--paper); box-shadow:5px 5px 0 -1px var(--under), 10px 10px 0 -2px #cdc7ba; }
+.picture { position:relative; overflow:hidden; }
+.picture img { display:block; width:100%; height:auto; }
+.straight { position:absolute; inset:0; transform-origin:0 0; pointer-events:none; }
+.band { position:absolute; outline:2px solid var(--ink); outline-offset:-1px; background:rgba(90,80,60,.10); }
+.band.bad { outline-color:var(--red); background:rgba(176,30,23,.07); }
+canvas { display:block; width:100%; }
+
+/* One row as a sum, with its three numbers cut from the picture. */
+.sum { font-size:16px; line-height:1.35; }
+.sum p { margin:0 0 7px; }
+.sum .title { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sum .lines { background:var(--paper); border:1px solid var(--line); padding:7px 12px; margin:0 0 7px; }
+.sum .lines > div { display:grid; grid-template-columns:1fr 16px 150px; align-items:center; min-height:34px; }
+.sum .lines > div:last-child { border-top:1px solid var(--ink); }
+.sum.bad .lines > div:nth-child(2), .sum.bad .lines > div:nth-child(3) span + span, .sum.bad .said { color:var(--red); }
+.sum .said { min-height:1.35em; }
+.head .sum { display:none; }
+.side .sum[data-place=side] { position:sticky; top:0; z-index:1; background:var(--desk); padding:8px 0 6px; }
+
+.verdict { font-size:22px; line-height:1.3; margin:0 0 4px; font-weight:600; }
+.why { color:var(--soft); font-size:16px; line-height:1.4; margin:0 0 14px; }
+
+/* The paper tape. The only monospace on the page. */
+.tape { background:var(--tape); font:14px/20px var(--mono); padding:14px 0 26px;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),96% 100%,92% calc(100% - 7px),88% 100%,84% calc(100% - 7px),80% 100%,76% calc(100% - 7px),72% 100%,68% calc(100% - 7px),64% 100%,60% calc(100% - 7px),56% 100%,52% calc(100% - 7px),48% 100%,44% calc(100% - 7px),40% 100%,36% calc(100% - 7px),32% 100%,28% calc(100% - 7px),24% 100%,20% calc(100% - 7px),16% 100%,12% calc(100% - 7px),8% 100%,4% calc(100% - 7px),0 100%); }
+.tape > * { display:block; width:100%; white-space:pre; padding:0 18px; min-height:20px; }
+.tape button:hover { background:#efebe1; }
+.tape button[aria-pressed=true] { background:#e4dfd2; }
+.tape .stop { font-weight:700; }
+.tape .sum { display:none; font-family:var(--serif); white-space:normal; padding:8px 18px 4px; }
+.feed > * { opacity:0; animation:feed 1ms linear forwards; animation-delay:calc(var(--n) * 28ms); }
+@keyframes feed { to { opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .feed > * { opacity:1; animation:none; } }
+.hint { color:var(--soft); font-size:15px; margin:4px 0 8px; }
+
+.small { color:var(--soft); font-size:16px; line-height:1.4; margin-top:12px; }
+table { border-collapse:collapse; width:100%; font-size:17px; }
+td { padding:7px 0; border-top:1px solid var(--line); vertical-align:top; }
+td + td { text-align:right; padding-left:18px; white-space:nowrap; font-variant-numeric:lining-nums tabular-nums; }
+td small { display:block; color:var(--soft); font-size:15px; line-height:1.35; max-width:64ch; }
+.limits { margin-top:44px; border-top:1px solid var(--line); padding-top:26px; display:grid; grid-template-columns:1fr 1fr; gap:0 56px; }
+.next { margin-top:28px; }
+footer { margin-top:32px; color:var(--soft); font-size:16px; }
+[hidden] { display:none !important; }
+
+@media (max-width:860px) {
+  body { font-size:17px; }
+  main { padding:22px 16px 40px; }
+  h1 { font-size:27px; }
+  .lead { margin-bottom:16px; }
+  .work { display:flex; flex-direction:column; align-items:stretch; }
+  .left, .right { display:contents; }
+  .head { order:1; } .stack { order:2; } .side { order:3; } .numbers { order:4; } .reasons { order:5; }
+  .picker { gap:3px; }
+  .picker button { flex:1 1 auto; padding-left:8px; padding-right:8px; font-size:16px; line-height:1.2; text-align:center; }
+  .head { margin-bottom:20px; }
+  .verdict { margin-top:18px; }
+  .head .sum { display:block; }
+  .side .sum[data-place=side] { display:none; }
+  .side { margin-top:30px; }
+  .tape, .hint { width:100%; }
+  .side { max-width:400px; }
+  .tape > * { line-height:26px; min-height:26px; }
+  .tape .sum { display:block; line-height:1.35; }
+  .band { outline-width:1px; outline-offset:0; }
+  .numbers, .reasons { margin-top:36px; }
+  .limits { display:block; margin-top:36px; }
+  .limits > div + div { margin-top:32px; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Does this bank statement add up?</h1>
+<p class="lead">Software misreads digits, and an edited deposit looks perfect. This checks every deposit and withdrawal
+against the running balance, and stops at the one that does not fit.</p>
+<div class="picker" role="tablist" aria-label="Statement"><!--TABS--></div>
+<!--SHEETS-->
+<section class="limits">
+<div>
+<h2>What it does not do</h2>
+<p>It knows one statement layout, and all the data is made up. It is not a fraud detector, and no lender uses it.</p>
+<p>If somebody changes a deposit and also rewrites every balance and total after it, the page ties out and passes.</p>
+<p>The reader can also mistake a changed digit for the old one, in every reading. Then the page passes too.
+In a test made to provoke this, 1 of 600 altered scans passed.</p>
+<p>Dates are not proved by any sum. Each one must read the same way every time. Descriptions are read once and not proved.</p>
+</div>
+<div>
+<h2>About the poor scan</h2>
+<p>It was chosen by trying many scans. The misreading is real, but most poor scans are not repaired. In a test with 600 scans
+of the honest page, 524 went to manual review. The other 76 tied out, with every amount and date right.</p>
+<h2 class="next">On real files</h2>
+<p>To use this on real files, it would need your banks' layouts, several months at once, and your own rules for what counts as revenue.
+A good first test is ten statements you have already reviewed by hand, to see where it disagrees with you.</p>
+</div>
+</section>
+<footer>Built by Vinícius Freire with Claude Code in one day, 23 December 2026.
+<a href="https://github.com/prinny2/statement-check">The code, the readings and the tests</a>. <a href="https://prinny2.github.io">Vinícius Freire, work and contact</a></footer>
+</main>
+<script>
+const ROWS = /*ROWS*/{};
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches, small = matchMedia('(max-width:860px)');
+const $ = (s, el = document) => el.querySelector(s), all = (s, el = document) => [...el.querySelectorAll(s)];
+
+// Draw one part of the statement, turned straight and enlarged. Box is x, y, w, h in picture dots.
+function crop(canvas, sheet, box) {
+  const img = $('.picture img', sheet), wide = canvas.clientWidth || canvas.parentElement.clientWidth;
+  if (!wide || !img.complete || !img.naturalWidth) return;
+  const [x, y, w, h] = box, dpr = window.devicePixelRatio || 1, k = wide * dpr / w;
+  canvas.width = Math.round(wide * dpr); canvas.height = Math.round(h * k);
+  const c = canvas.getContext('2d');
+  c.imageSmoothingQuality = 'high'; c.fillStyle = '#fff'; c.fillRect(0, 0, canvas.width, canvas.height);
+  c.scale(k, k); c.translate(-x, -y); c.rotate(-ROWS[sheet.dataset.id].angle * Math.PI / 180);
+  c.drawImage(img, 0, 0);
+}
+
+// Write one row as a sum. The three numbers are pictures cut from the statement.
+function sum(place, sheet, row) {
+  const data = ROWS[sheet.dataset.id], one = data.sums[row], make = (tag, name, text) => {
+    const e = document.createElement(tag); if (name) e.className = name; if (text) e.textContent = text; return e; };
+  const lines = make('div', 'lines');
+  place.classList.toggle('bad', data.bad.includes(+row));
+  place.replaceChildren(make('p', 'title', one.title), lines, make('p', 'said', one.said));
+  for (const [label, sign, box, value] of one.lines) {
+    const line = make('div'), canvas = make('canvas');
+    canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', value);
+    line.append(make('span', '', label), make('span', '', sign), canvas); lines.append(line);
+    crop(canvas, sheet, box);
+  }
+}
+
+function select(sheet, row, tapped) {
+  const data = ROWS[sheet.dataset.id], lines = all('.tape button', sheet), band = $('.band', sheet);
+  sheet.dataset.row = row;
+  lines.forEach(b => b.setAttribute('aria-pressed', b.dataset.row == row));
+  const [x, y, w, h] = data.boxes[row], W = data.width, H = data.height;
+  Object.assign(band.style, { left: 100 * x / W + '%', top: 100 * y / H + '%', width: 100 * w / W + '%', height: 100 * h / H + '%' });
+  band.classList.toggle('bad', data.bad.includes(+row)); band.hidden = false;
+  sum($('.side > .sum', sheet), sheet, row);
+  if (!tapped) sum($('.head > .sum', sheet), sheet, row);
+  const old = $('.tape .sum', sheet); if (old) old.remove();
+  if (tapped && small.matches) {                                    // on a phone the sum opens under the tapped line
+    const here = document.createElement('div');
+    here.className = 'sum'; here.style.setProperty('--n', 0);
+    lines.filter(b => b.dataset.row == row).pop().after(here); sum(here, sheet, row);
+  }
+}
+
+function pick(id) {
+  all('[role=tab]').forEach(t => { const on = t.dataset.id === id; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+  all('.statement').forEach(s => s.hidden = s.dataset.id !== id);
+  const sheet = document.getElementById('sheet-' + id), tape = $('.tape', sheet);
+  tape.classList.remove('feed'); void tape.offsetWidth;
+  if (!still) tape.classList.add('feed');
+  $('.picture img', sheet).decode().then(() => {
+    if (sheet.dataset.row === undefined) select(sheet, ROWS[id].first);
+  });
+}
+
+all('[role=tab]').forEach((t, i, tabs) => {
+  t.onclick = () => pick(t.dataset.id);
+  t.onkeydown = e => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (step) { const next = tabs[(i + step + tabs.length) % tabs.length]; next.focus(); pick(next.dataset.id); }
+  };
+});
+all('.statement').forEach(sheet => all('.tape button', sheet).forEach(b => b.onclick = () => select(sheet, b.dataset.row, true)));
+let wait;
+addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => {
+  const sheet = $('.statement:not([hidden])');
+  if (sheet.dataset.row) select(sheet, sheet.dataset.row);
+}, 150); });
+pick(location.hash.slice(1) in ROWS ? location.hash.slice(1) : 'altered');
+</script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+{
+ "opening": 241836,
+ "closing": 969466,
+ "total_deposits": 2380335,
+ "total_withdrawals": 1652705,
+ "rows": [
+  {
+   "date": "11/02",
+   "description": "Card deposits, weekend",
+   "deposit": 184620,
+   "withdrawal": 0,
+   "balance": 426456
+  },
+  {
+   "date": "11/02",
+   "description": "Rent, 14 Harl Street",
+   "deposit": 0,
+   "withdrawal": 215000,
+   "balance": 211456
+  },
+  {
+   "date": "11/03",
+   "description": "Flour and dry goods",
+   "deposit": 0,
+   "withdrawal": 41275,
+   "balance": 170181
+  },
+  {
+   "date": "11/04",
+   "description": "Card deposits",
+   "deposit": 93840,
+   "withdrawal": 0,
+   "balance": 264021
+  },
+  {
+   "date": "11/05",
+   "description": "Payroll",
+   "deposit": 0,
+   "withdrawal": 248000,
+   "balance": 16021
+  },
+  {
+   "date": "11/05",
+   "description": "Power and gas",
+   "deposit": 0,
+   "withdrawal": 31864,
+   "balance": -15843
+  },
+  {
+   "date": "11/06",
+   "description": "Returned payment fee",
+   "deposit": 0,
+   "withdrawal": 3500,
+   "balance": -19343
+  },
+  {
+   "date": "11/06",
+   "description": "Card deposits",
+   "deposit": 127485,
+   "withdrawal": 0,
+   "balance": 108142
+  },
+  {
+   "date": "11/09",
+   "description": "Card deposits, weekend",
+   "deposit": 216370,
+   "withdrawal": 0,
+   "balance": 324512
+  },
+  {
+   "date": "11/10",
+   "description": "Dairy and eggs",
+   "deposit": 0,
+   "withdrawal": 38690,
+   "balance": 285822
+  },
+  {
+   "date": "11/11",
+   "description": "Cash deposit",
+   "deposit": 64000,
+   "withdrawal": 0,
+   "balance": 349822
+  },
+  {
+   "date": "11/12",
+   "description": "Ostrelby Funding credit",
+   "deposit": 600000,
+   "withdrawal": 0,
+   "balance": 949822
+  },
+  {
+   "date": "11/13",
+   "description": "Oven repair",
+   "deposit": 0,
+   "withdrawal": 387500,
+   "balance": 562322
+  },
+  {
+   "date": "11/13",
+   "description": "Ostrelby Funding debit",
+   "deposit": 0,
+   "withdrawal": 16850,
+   "balance": 545472
+  },
+  {
+   "date": "11/16",
+   "description": "Card deposits, weekend",
+   "deposit": 230815,
+   "withdrawal": 0,
+   "balance": 776287
+  },
+  {
+   "date": "11/16",
+   "description": "Ostrelby Funding debit",
+   "deposit": 0,
+   "withdrawal": 16850,
+   "balance": 759437
+  },
+  {
+   "date": "11/17",
+   "description": "Catering, invoice 1047",
+   "deposit": 138000,
+   "withdrawal": 0,
+   "balance": 897437
+  },
+  {
+   "date": "11/17",
+   "description": "Ostrelby Funding debit",
+   "deposit": 0,
+   "withdrawal": 16850,
+   "balance": 880587
+  },
+  {
+   "date": "11/18",
+   "description": "Flour and dry goods",
+   "deposit": 0,
+   "withdrawal": 52836,
+   "balance": 827751
+  },
+  {
+   "date": "11/18",
+   "description": "Ostrelby Funding debit",
+   "deposit": 0,
+   "withdrawal": 16850,
+   "balance": 810901
+  },
+  {
+   "date": "11/19",
+   "description": "Payroll",
+   "deposit": 0,
+   "withdrawal": 248000,
+   "balance": 562901
+  },
+  {
+   "date": "11/19",
+   "description": "Ostrelby Funding debit",
+   "deposit": 0,
+   "withdrawal": 16850,
+   "balance": 546051
+  },
+  {
+   "date": "11/20",
+   "description": "Card deposits",
+   "deposit": 119645,
+   "withdrawal": 0,
+   "balance": 665696
+  },
+  {
+   "date": "11/20",
+   "description": "Ostrelby Funding debit",
+   "deposit": 0,
+   "withdrawal": 16850,
+   "balance": 648846
+  },
+  {
+   "date": "11/23",
+   "description": "Card deposits, weekend",
+   "deposit": 205730,
+   "withdrawal": 0,
+   "balance": 854576
+  },
+  {
+   "date": "11/23",
+   "description": "Ostrelby Funding debit",
+   "deposit": 0,
+   "withdrawal": 16850,
+   "balance": 837726
+  },
+  {
+   "date": "11/24",
+   "description": "State sales tax",
+   "deposit": 0,
+   "withdrawal": 174218,
+   "balance": 663508
+  },
+  {
+   "date": "11/24",
+   "description": "Ostrelby Funding debit",
+   "deposit": 0,
+   "withdrawal": 16850,
+   "balance": 646658
+  },
+  {
+   "date": "11/25",
+   "description": "Card deposits",
+   "deposit": 168590,
+   "withdrawal": 0,
+   "balance": 815248
+  },
+  {
+   "date": "11/25",
+   "description": "Ostrelby Funding debit",
+   "deposit": 0,
+   "withdrawal": 16850,
+   "balance": 798398
+  },
+  {
+   "date": "11/27",
+   "description": "Boxes and paper bags",
+   "deposit": 0,
+   "withdrawal": 26472,
+   "balance": 771926
+  },
+  {
+   "date": "11/27",
+   "description": "Ostrelby Funding debit",
+   "deposit": 0,
+   "withdrawal": 16850,
+   "balance": 755076
+  },
+  {
+   "date": "11/30",
+   "description": "Card deposits, weekend",
+   "deposit": 231240,
+   "withdrawal": 0,
+   "balance": 986316
+  },
+  {
+   "date": "11/30",
+   "description": "Ostrelby Funding debit",
+   "deposit": 0,
+   "withdrawal": 16850,
+   "balance": 969466
+  }
+ ]
+}
